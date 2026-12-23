@@ -82,13 +82,17 @@ public enum NoteUpload {
         let ext = file.pathExtension.lowercased()
         guard let type = contentTypes[ext] else { throw Problem.unsupported(fileExtension: ext) }
         let name = objectName(at: date, fileExtension: ext, timeZone: timeZone)
-        let encoded = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? name
+        // The colon is kept literal, as his Shortcut sends it. `.urlPathAllowed` keeps it on iOS
+        // but encodes it on Linux, so the set is spelled out and both agree.
+        let encoded = name.addingPercentEncoding(withAllowedCharacters: Self.nameAllowed) ?? name
         guard let url = URL(string: base.absoluteString + encoded) else { throw Problem.badLink }
         var request = URLRequest(url: url)
         request.httpMethod = "PUT"
         request.setValue(type, forHTTPHeaderField: "Content-Type")
         return (request, name)
     }
+
+    private static let nameAllowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~:")
 
     /// Whether the bucket took it. A PAR answers 200 to a good PUT; anything else is a failure he
     /// is told about on the phone, rather than a note that never arrives.
