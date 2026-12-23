@@ -429,6 +429,21 @@ behaviour BEH-EDITION-4 "A take shows its transcript, made on the phone"
   contract a take recorded while the speech model was not listening says so, rather than showing an empty transcript as if nothing was said
   contract built in snip-it#68: the transcript sits under the video in the take's player, saved beside the take and shared with its cut. Unverified on a phone
 
+behaviour BEH-EDITION-5 "Studio: a video shared to Yours Studio from any app is sent to his notes bucket in the background"
+  in FEAT-EDITIONS
+  layer technical
+  source defined claude-code-bot#166
+  review unreviewed
+  priority 3
+  pending
+  needs-context "Approve this, and set the upload credential the app holds (it is yours: auth and secrets). Until then I build nothing and the Shortcut stays."
+  actor creator
+  contract "is there anyway we can integrate this into an app or soemthing maybe a native feature of yours studio so that I can hit share and send to ccb/kit whatever and this process happens in the background instead": Yours Studio appears in the share sheet, and choosing it is the last thing he waits for
+  contract my assumption: a share extension hands the file to a background upload session, so the upload carries on after the sheet closes and he is not held while iOS prepares the video
+  contract my assumption: the destination is the clips bucket his Shortcut already uploads to, so the bot's existing transcription picks it up with no change on that side
+  contract my assumption: it is a Studio feature (BEH-EDITION-1), because it sends the video off the phone; with Studio off the share entry does nothing and says so, keeping BEH-EDITION-2
+  contract a failed upload tells him on the phone, rather than leaving him to find a note that never arrived
+
 # ── an idea, not yet work (snip-it#66, his conversation about a teleprompter that helps when you stumble) ──
 
 behaviour BEH-TELE-10 "When the creator stalls mid-sentence, the prompter offers a simpler line to read"
