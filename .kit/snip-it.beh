@@ -433,16 +433,32 @@ behaviour BEH-EDITION-5 "Studio: a video shared to Yours Studio from any app is 
   in FEAT-EDITIONS
   layer technical
   source defined claude-code-bot#166
-  review unreviewed
+  review approved
   priority 3
   pending
-  needs-context "Approve this, and set the upload credential the app holds (it is yours: auth and secrets). Until then I build nothing and the Shortcut stays."
+  needs-context "Approved on claude-code-bot#166 on 2026-12-23 and hand-built by the bot, so Kit leaves it. The upload logic is NoteUpload. The extension target and its signing are a packaging PR for you to review, then you paste your Shortcut's upload link into Settings."
   actor creator
+  contract his word (claude-code-bot#166, 2026-12-23): "Sounds good wrt kit spec"
+  contract my assumption: the upload link is his Shortcut's write PAR, pasted into Studio Settings on the phone and kept in the Keychain; it is never committed or built in
   contract "is there anyway we can integrate this into an app or soemthing maybe a native feature of yours studio so that I can hit share and send to ccb/kit whatever and this process happens in the background instead": Yours Studio appears in the share sheet, and choosing it is the last thing he waits for
   contract my assumption: a share extension hands the file to a background upload session, so the upload carries on after the sheet closes and he is not held while iOS prepares the video
   contract my assumption: the destination is the clips bucket his Shortcut already uploads to, so the bot's existing transcription picks it up with no change on that side
   contract my assumption: it is a Studio feature (BEH-EDITION-1), because it sends the video off the phone; with Studio off the share entry does nothing and says so, keeping BEH-EDITION-2
   contract a failed upload tells him on the phone, rather than leaving him to find a note that never arrived
+
+behaviour BEH-EDITION-6 "Studio: a Quick note control records a voice memo and sends it to his notes bucket, where it is kept"
+  in FEAT-EDITIONS
+  layer ux
+  source defined claude-code-bot#166
+  review unreviewed
+  priority 3
+  pending
+  needs-context "Build after BEH-EDITION-5 has shipped, because it reuses that upload. I leave it as a proposal until then."
+  actor creator
+  contract "could we have a shortcut / control center from yours studio where I can leave a voice memo": Yours Studio offers a Quick note action that he can put in Control Centre, on the Action button or on the Lock Screen
+  contract my assumption: the action opens straight to recording, a tap stops it, and the memo goes up in the background through BEH-EDITION-5's upload
+  contract "maybe worth keeping voice memos might be useful for content": the app and the bot never delete a memo; the bot transcribes it like a clip and the recording stays in the bucket
+  contract "let's just keep it together for now otherwise I would have to set up the code magic pipeline": it is part of Yours Studio, not a separate assistant app
 
 # ── an idea, not yet work (snip-it#66, his conversation about a teleprompter that helps when you stumble) ──
 
