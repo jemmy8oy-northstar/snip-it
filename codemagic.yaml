@@ -60,14 +60,16 @@ workflows:
       vars:
         BUNDLE_ID: uk.co.balenthiran.yourstudio
     scripts:
-      - name: Generate the Xcode project
+      - &generate
+        name: Generate the Xcode project
         script: |
           brew install xcodegen
           cd ios/Teleprompter && xcodegen
 
       # Automatic code signing. `--create` is what lets a brand-new bundle id
       # work: without it the build fails on a profile that does not exist yet.
-      - name: Fetch or create the signing files
+      - &sign
+        name: Fetch or create the signing files
         script: |
           keychain initialize
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
@@ -75,7 +77,8 @@ workflows:
             --create
           keychain add-certificates
 
-      - name: Use the signing profiles
+      - &profiles
+        name: Use the signing profiles
         script: xcode-project use-profiles
 
       # CURRENT_PROJECT_VERSION: TestFlight refuses a build number it has seen,
@@ -86,6 +89,47 @@ workflows:
           xcode-project build-ipa \
             --project ios/Teleprompter/Teleprompter.xcodeproj \
             --scheme Teleprompter \
+            --archive-flags="-skipMacroValidation -skipPackagePluginValidation" \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  # James AI (claude-code-bot#170): the second app in the same Xcode project, with its own bundle
+  # id, app record and release branch, so releasing one never releases the other.
+  #   git push origin origin/dev:james-ai-release
+  james-ai-testflight:
+    name: James AI → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: james-ai-release
+          include: true
+          source: true
+    integrations:
+      app_store_connect: CodeMagicKeyDealMapper
+    environment:
+      xcode: latest
+      groups:
+        - appstore_credentials
+      vars:
+        BUNDLE_ID: uk.co.balenthiran.jamesai
+    scripts:
+      - *generate
+      - *sign
+      - *profiles
+      - name: Build the ipa
+        script: |
+          xcode-project build-ipa \
+            --project ios/Teleprompter/Teleprompter.xcodeproj \
+            --scheme Assistant \
             --archive-flags="-skipMacroValidation -skipPackagePluginValidation" \
             --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
     artifacts:
