@@ -1,6 +1,8 @@
+import NoteUpload
 import ScriptFollower
 import Security
 import SwiftUI
+import UserNotifications
 
 struct SettingsView: View {
     @AppStorage(SettingKey.snipItURL) private var snipItURL = "https://balenthiran.co.uk/snipit/"
@@ -9,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(SettingKey.whisperModel) private var whisperModel = "base.en"
     @AppStorage(SettingKey.studio) private var studio = false
     @State private var password = Keychain.password ?? ""
+    @State private var notesLink = SharedNotes.link ?? ""
     private let models = SpeechModels.shared
 
     var body: some View {
@@ -40,6 +43,18 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .onChange(of: studio) { _, value in SharedNotes.studio = value }
+        }
+    }
+
+    /// Why the pasted notes link won't work, or nil when it will (or none is pasted yet).
+    private var notesLinkProblem: String? {
+        guard !notesLink.isEmpty else { return nil }
+        do {
+            _ = try NoteUpload.link(notesLink)
+            return nil
+        } catch {
+            return error.localizedDescription
         }
     }
 
@@ -65,6 +80,27 @@ struct SettingsView: View {
             Stepper(value: $maxPause, in: 0.2...3, step: 0.1) {
                 Text("Cut pauses over \(maxPause.formatted(.number.precision(.fractionLength(1))))s")
             }
+        }
+
+        // BEH-EDITION-5: share a video to Yours Studio and it goes here, in the background.
+        Section {
+            SecureField("Upload link", text: $notesLink)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .onChange(of: notesLink) { _, value in
+                    SharedNotes.link = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                    // A failed upload is told as a notification, so ask once a link is set.
+                    if !value.isEmpty {
+                        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+                    }
+                }
+            if let problem = notesLinkProblem {
+                Text(problem).font(.caption).foregroundStyle(.red)
+            }
+        } header: {
+            Text("Notes")
+        } footer: {
+            Text("Share a video or recording to Yours Studio from any app and it uploads here in the background. Paste the link your clips Shortcut uploads to; it stays on this iPhone.")
         }
     }
 }

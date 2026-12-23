@@ -37,3 +37,7 @@ ios/Teleprompter/*.xcodeproj/
 ios/**/.build/
 ios/**/.swiftpm/
 ios/Teleprompter/Sources/Info.plist
+# Written by xcodegen from project.yml's info/entitlements properties, like the Info.plist above.
+ios/Teleprompter/ShareExtension/Info.plist
+ios/Teleprompter/Sources/Teleprompter.entitlements
+ios/Teleprompter/ShareExtension/ShareExtension.entitlements

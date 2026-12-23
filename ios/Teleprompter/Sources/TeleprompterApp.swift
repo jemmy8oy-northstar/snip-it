@@ -1,14 +1,18 @@
 import Productions
 import ScriptFollower
 import SwiftUI
+import UIKit
 
 @main
 struct TeleprompterApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     private let store = ProductionStore(root: URL.documentsDirectory.appending(path: "Productions", directoryHint: .isDirectory))
 
     init() {
         adoptTheOldScriptAndTakes()
         startTheStudioSwitch()
+        // The share extension reads the switch from the App Group (BEH-EDITION-5).
+        SharedNotes.studio = UserDefaults.standard.bool(forKey: SettingKey.studio)
     }
 
     var body: some Scene {
@@ -39,6 +43,16 @@ struct TeleprompterApp: App {
         defaults.set(Studio.initialValue(snipItUser: defaults.string(forKey: SettingKey.snipItUser),
                                          hasPassword: Keychain.password != nil),
                      forKey: SettingKey.studio)
+    }
+}
+
+/// Woken by iOS when an upload the share extension started has finished (BEH-EDITION-5), so a
+/// failure is still told on the phone after the extension has gone.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
+                     completionHandler: @escaping () -> Void) {
+        guard identifier.hasPrefix(NoteSender.sessionPrefix) else { return completionHandler() }
+        NoteSender.shared.reconnect(identifier, whenDone: completionHandler)
     }
 }
 
