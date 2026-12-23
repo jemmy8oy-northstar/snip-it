@@ -6,6 +6,7 @@ The teleprompter: snip-it's iPhone recorder (design: claude-code-bot#105).
 |---|---|---|
 | `ScriptFollower/` | The app's logic with no Apple frameworks: `ScriptFollower` (follows the speaker through the script) and `SnipItClient` (a take in, its pauses cut, the mp4 back). | Linux or macOS: `swift test --package-path ios/ScriptFollower` (CI: `.github/workflows/ios-package.yml`) |
 | `Teleprompter/` | The SwiftUI app: script, prompter over the front camera, takes, settings. WhisperKit hears you on-device. | macOS only. CI compiles it unsigned (`.github/workflows/ios-app.yml`); Codemagic signs it for TestFlight (`codemagic.yaml`). |
+| `Teleprompter/Assistant/` | James AI, a second small app in the same Xcode project: the bot's questions over the camera while he films, and the video uploads when he stops (claude-code-bot#170). It has no speech model and no login, only two bucket links pasted once and kept in the Keychain. | The `Assistant` scheme. Building the `Teleprompter` scheme compiles it too, so the same check covers both. |
 
 ## Running the app on your iPhone
 
