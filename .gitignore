@@ -37,3 +37,4 @@ ios/Teleprompter/*.xcodeproj/
 ios/**/.build/
 ios/**/.swiftpm/
 ios/Teleprompter/Sources/Info.plist
+ios/Teleprompter/Assistant/Info.plist

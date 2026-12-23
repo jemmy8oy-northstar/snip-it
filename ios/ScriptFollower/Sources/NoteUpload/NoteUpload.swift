@@ -25,11 +25,11 @@ public enum NoteUpload {
             case .studioOff:
                 return "Studio is off, so nothing is sent. Turn on Studio features in Yours Studio's Settings."
             case .noLink:
-                return "No notes link yet. Paste your upload link into Yours Studio's Settings."
+                return "No notes link yet. Paste your upload link into Settings."
             case .badLink:
                 return "That notes link isn't a bucket upload link. Paste the one your Shortcut uses, ending in /o/."
             case .unsupported(let ext):
-                return "Yours Studio can't send a .\(ext) file to your notes."
+                return "A .\(ext) file can't go to your notes."
             }
         }
     }

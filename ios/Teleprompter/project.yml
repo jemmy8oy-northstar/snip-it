@@ -65,3 +65,50 @@ targets:
         SWIFT_VERSION: "5.0"
         # Set your team in Xcode (Signing & Capabilities); it is not committed.
         CODE_SIGN_STYLE: Automatic
+
+  # James AI (claude-code-bot#170): the bot's questions over the camera while he films, and the
+  # video uploads itself when he stops. Its own app and bundle id, but in this project, so it
+  # shares the camera and upload code and the iOS app check compiles it too.
+  Assistant:
+    type: application
+    platform: iOS
+    sources:
+      - Assistant
+      - Sources/CameraRecorder.swift
+    dependencies:
+      - package: ScriptFollower
+        product: NoteUpload
+    info:
+      path: Assistant/Info.plist
+      properties:
+        CFBundleDisplayName: James AI
+        CFBundleIconName: AppIcon
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: Films you while you answer the questions on screen.
+        NSMicrophoneUsageDescription: Records your voice with the video.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: uk.co.balenthiran.jamesai
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+
+schemes:
+  # Building this scheme compiles both apps, which is how the iOS app check covers James AI.
+  # Archiving it still archives YoursStudio alone.
+  Teleprompter:
+    build:
+      targets:
+        Teleprompter: all
+        Assistant: [run]
+  Assistant:
+    build:
+      targets:
+        Assistant: all
