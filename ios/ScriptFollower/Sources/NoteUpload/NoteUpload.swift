@@ -10,7 +10,10 @@ import FoundationNetworking
 /// The link is his Shortcut's write PAR (a pre-authenticated request on the bucket). He pastes it
 /// into Settings once; it stays on his phone and is never committed.
 public enum NoteUpload {
-    public enum Problem: Error, Equatable, CustomStringConvertible {
+    /// LocalizedError, so `localizedDescription` is the sentence below and not "error 0".
+    public enum Problem: LocalizedError, Equatable, CustomStringConvertible {
+        public var errorDescription: String? { description }
+
         /// BEH-EDITION-2: with Studio off, nothing leaves the phone.
         case studioOff
         case noLink

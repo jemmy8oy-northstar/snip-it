@@ -69,6 +69,11 @@ final class NoteUploadTests: XCTestCase {
         }
     }
 
+    func testEachProblemReadsAsASentenceOnThePhone() {
+        XCTAssertEqual((NoteUpload.Problem.noLink as Error).localizedDescription, NoteUpload.Problem.noLink.description)
+        XCTAssertTrue(NoteUpload.Problem.studioOff.description.contains("Settings"))
+    }
+
     func testOnlyA2xxIsSuccess() {
         XCTAssertTrue(NoteUpload.succeeded(status: 200))
         XCTAssertFalse(NoteUpload.succeeded(status: 0))
