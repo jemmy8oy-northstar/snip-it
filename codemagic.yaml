@@ -59,6 +59,10 @@ workflows:
         - appstore_credentials
       vars:
         BUNDLE_ID: uk.co.balenthiran.yourstudio
+        # The share extension (BEH-EDITION-5) is a second bundle id, signed with its own profile.
+        # Both identifiers need the App Groups capability with group.uk.co.balenthiran.yourstudio
+        # assigned in the Apple developer portal, or their profiles lack the entitlement.
+        SHARE_BUNDLE_ID: uk.co.balenthiran.yourstudio.share
     scripts:
       - name: Generate the Xcode project
         script: |
@@ -71,6 +75,9 @@ workflows:
         script: |
           keychain initialize
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+          app-store-connect fetch-signing-files "$SHARE_BUNDLE_ID" \
             --type IOS_APP_STORE \
             --create
           keychain add-certificates
