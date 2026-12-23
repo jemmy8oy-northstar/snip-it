@@ -104,7 +104,7 @@ final class CameraRecorder: NSObject, AVCaptureFileOutputRecordingDelegate, @unc
     /// Which of `.ratio16x9` and `.ratio9x16` gives a landscape FILE depends on whether the
     /// ratio names the sensor's buffer or the rotated output, and the documentation does not
     /// say. So this does not guess: it sets one, measures the buffer it produces, works out the
-    /// shape after the connection's 90° turn, and tries the other ratio if that was wrong.
+    /// shape after the connection's turn, and tries the other ratio if that was wrong.
     /// Returns false when neither ratio gave the shape asked for, so the screen can say so.
     func setLandscape(_ landscape: Bool) async -> Bool {
         guard #available(iOS 26, *) else { return false }
@@ -122,8 +122,17 @@ final class CameraRecorder: NSObject, AVCaptureFileOutputRecordingDelegate, @unc
 
     /// Without this a portrait take is saved landscape: the movie output records the sensor's
     /// orientation unless its connection is told otherwise. A new camera means a new connection.
+    ///
+    /// Most sensors sit sideways in the phone and need a quarter turn. The square front one
+    /// already delivers upright frames (1080 wide, 1920 tall), so turning it saved James's first
+    /// James AI videos on their side (claude-code-bot#170).
     private func uprightRecording() {
-        output.connection(with: .video)?.videoRotationAngle = 90
+        guard let camera = video?.device else { return }
+        var turn: CGFloat = 90
+        if #available(iOS 26, *), camera.position == .front, !ShapeCrop.formats(of: camera).isEmpty {
+            turn = 0
+        }
+        output.connection(with: .video)?.videoRotationAngle = turn
     }
 
     // MARK: Camera controls (BEH-TELE-4)
