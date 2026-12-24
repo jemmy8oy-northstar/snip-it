@@ -71,7 +71,7 @@ final class CameraRecorder: NSObject, AVCaptureFileOutputRecordingDelegate, @unc
         session.addInput(sound)
         session.addOutput(output)
         self.video = video
-        uprightRecording()
+        matchPreview()
         configured = true
     }
 
@@ -126,13 +126,20 @@ final class CameraRecorder: NSObject, AVCaptureFileOutputRecordingDelegate, @unc
     /// Most sensors sit sideways in the phone and need a quarter turn. The square front one
     /// already delivers upright frames (1080 wide, 1920 tall), so turning it saved James's first
     /// James AI videos on their side (claude-code-bot#170).
-    private func uprightRecording() {
-        guard let camera = video?.device else { return }
+    ///
+    /// The preview mirrors the front camera and the movie output does not, so a front take is
+    /// mirrored too: James wants the video to look the way he saw himself while filming.
+    private func matchPreview() {
+        guard let camera = video?.device, let connection = output.connection(with: .video) else { return }
         var turn: CGFloat = 90
         if #available(iOS 26, *), camera.position == .front, !ShapeCrop.formats(of: camera).isEmpty {
             turn = 0
         }
-        output.connection(with: .video)?.videoRotationAngle = turn
+        connection.videoRotationAngle = turn
+        if connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = false
+            connection.isVideoMirrored = camera.position == .front
+        }
     }
 
     // MARK: Camera controls (BEH-TELE-4)
@@ -158,7 +165,7 @@ final class CameraRecorder: NSObject, AVCaptureFileOutputRecordingDelegate, @unc
             } else {
                 self.session.addInput(current)
             }
-            self.uprightRecording()
+            self.matchPreview()
         }
     }
 
