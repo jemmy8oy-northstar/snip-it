@@ -21,7 +21,7 @@ struct FilmView: View {
             VStack(spacing: 12) {
                 cards
                 Spacer()
-                ForEach([problem, sender.status].compactMap { $0 }, id: \.self) { text in
+                ForEach([problem, sender.status, sendingLine].compactMap { $0 }, id: \.self) { text in
                     Text(text)
                         .font(.callout)
                         .padding(8)
@@ -76,6 +76,10 @@ struct FilmView: View {
             .frame(height: 260)
             .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 16))
         }
+    }
+
+    private var sendingLine: String? {
+        sender.sending.isEmpty ? nil : "Sending (\(sender.sending.count)). You can leave the app."
     }
 
     private var controls: some View {

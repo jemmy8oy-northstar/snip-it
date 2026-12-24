@@ -7,12 +7,14 @@ import NoteUpload
 final class VideoSender: NSObject, ObservableObject, URLSessionDataDelegate {
     static let shared = VideoSender()
 
+    /// How the last video ended: sent, or kept and why.
     @Published private(set) var status: String?
+    /// Videos on their way to the bucket, by file name, including any that iOS carried on with
+    /// while the app was closed.
+    @Published private(set) var sending: Set<String> = []
     /// Set when iOS woke the app for a finished upload; called once it has been dealt with.
     var whenDone: (() -> Void)?
 
-    /// Started since launch. Two quick calls would otherwise both find a video not yet on its way.
-    private var started: Set<String> = []
     /// The video being filmed right now, which must not be sent until it is finished.
     private var filming: String?
     private let folder = URL.documentsDirectory
@@ -43,23 +45,29 @@ final class VideoSender: NSObject, ObservableObject, URLSessionDataDelegate {
     /// Sends every waiting video that is not already on its way.
     func sendWaiting() {
         session.getAllTasks { tasks in
-            let sending = Set(tasks.compactMap(\.taskDescription))
-            DispatchQueue.main.async { self.send(except: sending) }
+            DispatchQueue.main.async {
+                // Asked here, not when iOS listed them: one that failed in between must be tried
+                // again, not counted as sending for ever.
+                let running = tasks.filter { $0.state != .completed }.compactMap(\.taskDescription)
+                self.send(alreadyRunning: Set(running))
+            }
         }
     }
 
-    private func send(except sending: Set<String>) {
+    private func send(alreadyRunning running: Set<String>) {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        // A video that finished since iOS was asked is gone from the folder, so it is not counted.
+        sending.formUnion(running.intersection(files.map(\.lastPathComponent)))
         for file in files where !sending.contains(file.lastPathComponent) && file.lastPathComponent != filming {
-            guard let filmedAt = Outbox.startDate(of: file), !started.contains(file.lastPathComponent) else { continue }
+            guard let filmedAt = Outbox.startDate(of: file) else { continue }
             do {
                 let (request, _) = try NoteUpload.request(studio: true, link: BucketLink.upload.value, file: file, at: filmedAt)
                 let task = session.uploadTask(with: request, fromFile: file)
                 // The name, not the path: iOS can move an app's folder between launches.
                 task.taskDescription = file.lastPathComponent
-                started.insert(file.lastPathComponent)
+                sending.insert(file.lastPathComponent)
                 task.resume()
-                status = "Sending your video. You can leave the app."
+                status = nil
             } catch {
                 status = "Your video is kept on this phone. \(error.localizedDescription)"
             }
@@ -68,7 +76,7 @@ final class VideoSender: NSObject, ObservableObject, URLSessionDataDelegate {
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         guard let name = task.taskDescription else { return }
-        started.remove(name)
+        sending.remove(name)
         let file = folder.appending(path: name)
         let code = (task.response as? HTTPURLResponse)?.statusCode ?? 0
         if error == nil, NoteUpload.succeeded(status: code) {
